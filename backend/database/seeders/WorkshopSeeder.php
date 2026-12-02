@@ -13,40 +13,43 @@ class WorkshopSeeder extends Seeder
 {
     public function run(): void
     {
-        $event = Event::query()->create([
-            'slug' => 'bikini-bottom-fest',
-            'name' => 'Bikini Bottom Fest',
-            'tagline' => 'Workshop & Talkshow',
-            'event_date' => '2026-12-11',
-            'venue' => 'GOR Kampus',
-        ]);
+        $event = Event::query()->firstOrCreate(
+            ['slug' => 'bikini-bottom-fest'],
+            [
+                'name' => 'Bikini Bottom Fest',
+                'tagline' => 'Workshop & Talkshow',
+                'event_date' => '2026-12-11',
+                'venue' => 'GOR Kampus',
+            ]
+        );
 
         foreach ([
             ['Workshop: Kreatif di Dunia Digital', 'Nama Pemateri A', 1, '09:00', '#ff6b8a'],
             ['Talkshow: Membangun Ide Jadi Nyata', 'Nama Pemateri B', 2, '13:00', '#06d6a0'],
         ] as [$title, $speaker, $num, $time, $color]) {
-            ProgramSession::query()->create([
-                'event_id' => $event->id,
-                'title' => $title,
-                'speaker_name' => $speaker,
-                'speaker_bio' => 'Pemateri workshop dan talkshow Bikini Bottom Fest.',
-                'poster_url' => null,
-                'session_number' => $num,
-                'starts_at' => $time,
-                'capacity' => 80,
-            ]);
+            ProgramSession::query()->updateOrCreate(
+                ['event_id' => $event->id, 'session_number' => $num],
+                [
+                    'title' => $title,
+                    'speaker_name' => $speaker,
+                    'speaker_bio' => 'Pemateri workshop dan talkshow Bikini Bottom Fest.',
+                    'poster_url' => null,
+                    'starts_at' => $time,
+                    'capacity' => 80,
+                ]
+            );
         }
 
         foreach (['A', 'B', 'C', 'D'] as $row) {
             for ($n = 1; $n <= 10; $n++) {
-                VenueSeat::query()->create([
-                    'event_id' => $event->id,
-                    'label' => $row.$n,
-                    'row_letter' => $row,
-                    'seat_number' => $n,
-                ]);
+                VenueSeat::query()->firstOrCreate(
+                    ['event_id' => $event->id, 'label' => $row.$n],
+                    ['row_letter' => $row, 'seat_number' => $n]
+                );
             }
         }
+
+        MenuCategory::query()->where('slug', 'semua')->first()?->delete();
 
         $catalog = [
             'makanan' => [
@@ -92,20 +95,24 @@ class WorkshopSeeder extends Seeder
         ];
 
         foreach ($catalog as $sort => $categoryData) {
-            $category = MenuCategory::query()->create([
-                'slug' => $sort,
-                'name' => $categoryData['name'],
-                'sort_order' => array_search($sort, array_keys($catalog), true),
-            ]);
+            $category = MenuCategory::query()->updateOrCreate(
+                ['slug' => $sort],
+                [
+                    'name' => $categoryData['name'],
+                    'sort_order' => array_search($sort, array_keys($catalog), true) + 1,
+                ]
+            );
 
             foreach ($categoryData['items'] as [$name, $description, $price]) {
-                MenuItem::query()->create([
-                    'menu_category_id' => $category->id,
-                    'name' => $name,
-                    'description' => $description,
-                    'price_cents' => $price,
-                    'image_url' => null,
-                ]);
+                MenuItem::query()->updateOrCreate(
+                    ['menu_category_id' => $category->id, 'name' => $name],
+                    [
+                        'description' => $description,
+                        'price_cents' => $price,
+                        'image_url' => null,
+                        'is_active' => true,
+                    ]
+                );
             }
         }
     }

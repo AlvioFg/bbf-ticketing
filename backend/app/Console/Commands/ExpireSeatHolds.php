@@ -15,7 +15,7 @@ class ExpireSeatHolds extends Command
     public function handle(SeatHoldService $holds): int
     {
         Ticket::query()
-            ->whereIn('status', ['pending_whatsapp', 'pending_admin'])
+            ->whereIn('status', ['held', 'pending_whatsapp', 'pending_admin'])
             ->where('hold_expires_at', '<=', now())
             ->chunkById(100, function ($tickets) use ($holds) {
                 foreach ($tickets as $ticket) {

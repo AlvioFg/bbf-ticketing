@@ -21,8 +21,12 @@ class FoodOrderController extends Controller
         if ($ticket->user_id !== $request->user()->id) {
             return response()->json(['message' => 'Forbidden.'], 403);
         }
-        if (! in_array($ticket->status, ['pending_admin', 'confirmed'], true)) {
-            return response()->json(['message' => 'Konfirmasi kehadiran dulu sebelum pesan makanan.'], 422);
+        if (! in_array($ticket->status, ['held', 'pending_admin', 'confirmed'], true)) {
+            return response()->json(['message' => 'Kursi tidak lagi di-hold. Silakan pilih kursi lagi.'], 422);
+        }
+        if (in_array($ticket->status, ['held', 'pending_admin'], true)
+            && (! $ticket->hold_expires_at || $ticket->hold_expires_at->isPast())) {
+            return response()->json(['message' => 'Waktu hold kursi habis. Booking perlu diulang.'], 422);
         }
 
         $data = $request->validate([
@@ -31,15 +35,13 @@ class FoodOrderController extends Controller
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10'],
         ]);
 
-        $this->holds->extend($ticket->program_session_id, $ticket->venue_seat_id);
-
         $lines = [];
         $total = 0;
         foreach ($data['items'] as $row) {
-            $menu = MenuItem::query()->findOrFail($row['menu_item_id']);
-            $qty = (int) $row['quantity'];
-            $lines[] = ['menu' => $menu, 'qty' => $qty];
-            $total += $menu->price_cents * $qty;
+            $menu = MenuItem::query()->where('is_active', true)->findOrFail($row['menu_item_id']);
+            $quantity = (int) $row['quantity'];
+            $lines[] = ['menu' => $menu, 'quantity' => $quantity];
+            $total += $menu->price_cents * $quantity;
         }
 
         $order = FoodOrder::query()->updateOrCreate(
@@ -51,38 +53,37 @@ class FoodOrderController extends Controller
                 'status' => 'draft',
             ]
         );
-
         $order->items()->delete();
         foreach ($lines as $line) {
             FoodOrderItem::query()->create([
                 'food_order_id' => $order->id,
                 'menu_item_id' => $line['menu']->id,
-                'quantity' => $line['qty'],
+                'quantity' => $line['quantity'],
                 'unit_price_cents' => $line['menu']->price_cents,
             ]);
         }
 
+        if (in_array($ticket->status, ['held', 'pending_admin'], true)) {
+            $this->holds->extend($ticket->program_session_id, $ticket->venue_seat_id);
+            $ticket->hold_expires_at = now()->addSeconds(SeatHoldService::HOLD_TTL_SECONDS);
+            $ticket->save();
+        }
+
         $order->load('items.menuItem');
 
-        return response()->json(['order' => $this->orderPayload($order)]);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function orderPayload(FoodOrder $order): array
-    {
-        return [
-            'id' => $order->id,
-            'order_number' => $order->order_number,
-            'total_cents' => $order->total_cents,
-            'status' => $order->status,
-            'queue_number' => $order->queue_number,
-            'items' => $order->items->map(fn (FoodOrderItem $i) => [
-                'name' => $i->menuItem->name,
-                'quantity' => $i->quantity,
-                'unit_price_cents' => $i->unit_price_cents,
-            ]),
-        ];
+        return response()->json([
+            'order' => [
+                'id' => $order->id,
+                'order_number' => $order->order_number,
+                'total_cents' => $order->total_cents,
+                'status' => $order->status,
+                'queue_number' => $order->queue_number,
+                'items' => $order->items->map(fn (FoodOrderItem $item) => [
+                    'name' => $item->menuItem->name,
+                    'quantity' => $item->quantity,
+                    'unit_price_cents' => $item->unit_price_cents,
+                ]),
+            ],
+        ]);
     }
 }

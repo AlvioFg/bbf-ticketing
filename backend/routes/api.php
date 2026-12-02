@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AdminTicketController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatalogController;
+use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\FoodOrderController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\SeatGroupController;
@@ -30,6 +31,7 @@ Route::prefix('v1')->group(function () {
 
         Route::post('sessions/{programSession}/hold', [TicketController::class, 'hold']);
         Route::post('tickets/{ticket}/confirm-bot', [TicketController::class, 'confirmBot']);
+        Route::post('tickets/{ticket}/checkout', [CheckoutController::class, 'create']);
         Route::post('tickets/{ticket}/deny-bot', [TicketController::class, 'denyByBot']);
         Route::get('tickets/mine', [TicketController::class, 'myTickets']);
         Route::get('tickets/{ticket}', [TicketController::class, 'show']);

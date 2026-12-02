@@ -25,5 +25,6 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call(WorkshopSeeder::class);
+        $this->call(WorkshopCatalogRefreshSeeder::class);
     }
 }

@@ -79,7 +79,7 @@ class CatalogController extends Controller
 
         $heldIds = Ticket::query()
             ->where('program_session_id', $programSession->id)
-            ->whereIn('status', ['pending_whatsapp', 'pending_admin'])
+            ->whereIn('status', ['held', 'pending_whatsapp', 'pending_admin'])
             ->where('hold_expires_at', '>', now())
             ->pluck('venue_seat_id')
             ->all();

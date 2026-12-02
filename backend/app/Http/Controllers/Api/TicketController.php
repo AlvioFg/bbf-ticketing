@@ -24,11 +24,20 @@ class TicketController extends Controller
 
         $user = $request->user();
 
+        $activeStatuses = ['held', 'pending_whatsapp', 'pending_admin', 'confirmed'];
         $existing = Ticket::query()
             ->where('user_id', $user->id)
             ->where('program_session_id', $programSession->id)
-            ->whereIn('status', ['pending_whatsapp', 'pending_admin', 'confirmed'])
+            ->whereIn('status', $activeStatuses)
             ->first();
+
+        if ($existing && in_array($existing->status, ['held', 'pending_whatsapp', 'pending_admin'], true)
+            && $existing->hold_expires_at?->isPast()) {
+            $existing->status = 'cancelled';
+            $existing->save();
+            $this->holds->release($existing->program_session_id, $existing->venue_seat_id);
+            $existing = null;
+        }
 
         if ($existing && $existing->venue_seat_id !== (int) $data['venue_seat_id']) {
             return response()->json([
@@ -48,8 +57,6 @@ class TicketController extends Controller
             return response()->json(['message' => 'Kursi sedang dibooking orang lain.'], 409);
         }
 
-        $botCode = (string) random_int(100000, 999999);
-
         $ticket = Ticket::query()->updateOrCreate(
             [
                 'user_id' => $user->id,
@@ -59,9 +66,11 @@ class TicketController extends Controller
                 'venue_seat_id' => $seat->id,
                 'order_code' => strtoupper(Str::random(9)),
                 'scan_code' => strtoupper(Str::random(4).'-'.Str::random(4).'-'.Str::random(4)),
-                'status' => 'pending_whatsapp',
+                'status' => 'held',
                 'bot_confirm_code' => null,
                 'bot_confirm_requested_at' => now(),
+                'whatsapp_confirmed_at' => null,
+                'admin_approved_at' => null,
                 'hold_expires_at' => now()->addSeconds(SeatHoldService::HOLD_TTL_SECONDS),
             ]
         );
@@ -71,7 +80,7 @@ class TicketController extends Controller
             'bot' => [
                 'channel' => 'whatsapp',
                 'status' => 'confirmation_request_queued',
-                'hint' => 'Bot WhatsApp akan menghubungi kamu. Kursi ditahan 15 menit sampai konfirmasi.',
+                'hint' => 'Bot WhatsApp akan menghubungi kamu setelah checkout.',
             ],
         ]);
     }
@@ -81,6 +90,17 @@ class TicketController extends Controller
         $user = $request->user();
         if ($ticket->user_id !== $user->id) {
             return response()->json(['message' => 'Forbidden.'], 403);
+        }
+
+        if ($ticket->status === 'held') {
+            $ticket->status = 'pending_whatsapp';
+            $ticket->bot_confirm_requested_at = now();
+            $ticket->save();
+
+            return response()->json([
+                'ticket' => $this->ticketPayload($ticket->fresh()->load('venueSeat', 'programSession.event')),
+                'message' => 'Konfirmasi WhatsApp diminta. Setelah kamu menyetujui pesan bot, tiket menunggu approval admin.',
+            ]);
         }
 
         if (! $ticket->hold_expires_at || $ticket->hold_expires_at->isPast()) {

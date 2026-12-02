@@ -121,19 +121,26 @@ class SeatGroupController extends Controller
                 'seat_group_id' => $group->id,
                 'order_code' => strtoupper(Str::random(9)),
                 'scan_code' => strtoupper(Str::random(4).'-'.Str::random(4).'-'.Str::random(4)),
-                'status' => 'pending_whatsapp',
+                'status' => 'held',
                 'bot_confirm_code' => null,
                 'bot_confirm_requested_at' => now(),
                 'hold_expires_at' => now()->addSeconds(SeatHoldService::HOLD_TTL_SECONDS),
             ]
         );
 
+        if (! in_array($ticket->status, ['held', 'pending_whatsapp', 'pending_admin', 'confirmed'], true)) {
+            return response()->json(['message' => 'Status tiket tidak valid.'], 422);
+        }
+        $ticket->status = 'pending_whatsapp';
+        $ticket->bot_confirm_requested_at = now();
+        $ticket->save();
+
         return response()->json([
             'ticket_id' => $ticket->id,
             'bot' => [
                 'channel' => 'whatsapp',
                 'status' => 'confirmation_request_queued',
-                'hint' => 'Bot WhatsApp akan menghubungi kamu. Kursi ditahan 15 menit sampai konfirmasi.',
+                'hint' => 'Bot WhatsApp akan menghubungi kamu setelah checkout.',
             ],
         ]);
     }
