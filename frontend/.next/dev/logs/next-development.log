@@ -1,0 +1,31 @@
+{"timestamp":"00:00:11.291","source":"Server","level":"LOG","message":"- Cache Components enabled"}
+{"timestamp":"00:00:11.293","source":"Server","level":"LOG","message":"- Partial Prefetching enabled"}
+{"timestamp":"00:00:11.294","source":"Server","level":"LOG","message":"- Experiments (use with caution):"}
+{"timestamp":"00:00:11.295","source":"Server","level":"LOG","message":"  ✓ agentFeedback"}
+{"timestamp":"00:00:11.296","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:01:18.621","source":"Server","level":"LOG","message":"○ Compiling / ..."}
+{"timestamp":"00:01:21.305","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:09:04.476","source":"Server","level":"LOG","message":"✓ Compiled in 8s"}
+{"timestamp":"00:12:36.839","source":"Server","level":"LOG","message":"✓ Compiled in 1321ms"}
+{"timestamp":"00:19:57.765","source":"Server","level":"LOG","message":"✓ Compiled in 549ms"}
+{"timestamp":"00:27:18.157","source":"Server","level":"LOG","message":"✓ Compiled in 775ms"}
+{"timestamp":"00:27:23.090","source":"Server","level":"ERROR","message":"⨯ Error: The default export is not a React Component in \"/sessions/page\""}
+{"timestamp":"00:27:23.112","source":"Server","level":"ERROR","message":"⨯ Error: The default export is not a React Component in \"/sessions/page\""}
+{"timestamp":"00:27:26.131","source":"Server","level":"LOG","message":"○ Compiling /_error ..."}
+{"timestamp":"00:27:30.030","source":"Server","level":"ERROR","message":"⨯ Error: The default export is not a React Component in \"/sessions/page\""}
+{"timestamp":"00:27:30.064","source":"Server","level":"ERROR","message":"⨯ Error: The default export is not a React Component in \"/sessions/page\""}
+{"timestamp":"00:27:34.832","source":"Browser","level":"ERROR","message":"Uncaught Error: The default export is not a React Component in \"/sessions/page\""}
+{"timestamp":"00:27:34.836","source":"Server","level":"ERROR","message":"[browser] \"\\u001b[31mUncaught Error: The default export is not a React Component in \\\"/sessions/page\\\"\\u001b[39m\""}
+{"timestamp":"00:27:40.273","source":"Server","level":"LOG","message":"✓ Compiled in 1759ms"}
+{"timestamp":"00:27:41.606","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:31:19.194","source":"Server","level":"LOG","message":"✓ Compiled in 3.4s"}
+{"timestamp":"00:31:22.654","source":"Server","level":"ERROR","message":"⨯ ReferenceError: useSearchParams is not defined"}
+{"timestamp":"00:31:44.110","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:31:50.215","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:32:21.411","source":"Server","level":"LOG","message":"✓ Compiled in 2s"}
+{"timestamp":"00:48:49.848","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:54:37.260","source":"Server","level":"LOG","message":"✓ Compiled in 2.5s"}
+{"timestamp":"00:57:22.018","source":"Server","level":"LOG","message":"✓ Compiled in 993ms"}
+{"timestamp":"00:58:27.547","source":"Server","level":"LOG","message":"✓ Compiled in 1170ms"}
+{"timestamp":"00:59:32.764","source":"Server","level":"LOG","message":"✓ Compiled in 926ms"}
+{"timestamp":"01:00:19.833","source":"Server","level":"LOG","message":"✓ Compiled in 579ms"}

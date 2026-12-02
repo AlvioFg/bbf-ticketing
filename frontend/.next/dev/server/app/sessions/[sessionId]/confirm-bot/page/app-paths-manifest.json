@@ -1,0 +1,3 @@
+{
+  "/sessions/[sessionId]/confirm-bot/page": "app/sessions/[sessionId]/confirm-bot/page.js"
+}

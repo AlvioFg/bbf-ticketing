@@ -1,0 +1,46 @@
+{
+  "status": 200,
+  "headers": {
+    "link": "</_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\", </_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2>; rel=preload; as=\"font\"; crossorigin=\"\"; type=\"font/woff2\"",
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/sessions/layout,_N_T_/sessions/[sessionId]/layout,_N_T_/sessions/[sessionId]/confirm-bot/layout,_N_T_/sessions/[sessionId]/confirm-bot/page"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/sessions/$d$sessionId/confirm-bot/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 49216,
+    "slots": {
+      "children": {
+        "hints": 49248,
+        "slots": {
+          "children": {
+            "hints": 49248,
+            "slots": {
+              "children": {
+                "hints": 49248,
+                "slots": {
+                  "children": {
+                    "hints": 49312,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/3417542c5cd3e4e3d2c1d992739a6c4ac9e06c140d4bb584ceca9e669b9e25e6/$/sessions/[sessionId]/confirm-bot",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/sessions/[sessionId]/confirm-bot/page"
+    },
+    "isFallback": true
+  }
+}

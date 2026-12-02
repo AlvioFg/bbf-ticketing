@@ -1,0 +1,19 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/checkout/page": "app/checkout/page.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/food/page": "app/food/page.js",
+  "/group/page": "app/group/page.js",
+  "/help/page": "app/help/page.js",
+  "/login/page": "app/login/page.js",
+  "/page": "app/page.js",
+  "/profile/page": "app/profile/page.js",
+  "/register/page": "app/register/page.js",
+  "/sessions/[sessionId]/confirm-bot/page": "app/sessions/[sessionId]/confirm-bot/page.js",
+  "/sessions/[sessionId]/seats/page": "app/sessions/[sessionId]/seats/page.js",
+  "/sessions/page": "app/sessions/page.js",
+  "/ticket/[ticketId]/page": "app/ticket/[ticketId]/page.js",
+  "/transactions/page": "app/transactions/page.js",
+  "/welcome/start/page": "app/welcome/start/page.js"
+}
