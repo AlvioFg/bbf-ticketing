@@ -1,1 +1,0 @@
-self.__SSG_MANIFEST=new Set(["\u002Fsessions\u002F[sessionId]\u002Fconfirm-bot","\u002Fsessions\u002F[sessionId]\u002Fseats","\u002Fticket\u002F[ticketId]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()
