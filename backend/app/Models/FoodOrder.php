@@ -24,6 +24,12 @@ class FoodOrder extends Model
         return $this->belongsTo(Ticket::class);
     }
 
+    /** Pesanan bisa tanpa tiket (pesan makanan saja). */
+    public function isStandalone(): bool
+    {
+        return $this->ticket_id === null;
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(FoodOrderItem::class);

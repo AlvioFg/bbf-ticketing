@@ -1,47 +1,62 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { AuthScreen } from "@/components/AuthScreen";
-import { api, setToken } from "@/lib/api";
+import { api, getToken, navigateToSessionsAfterAuth, setToken } from "@/lib/api";
 import { getSavedEmail, setSavedEmail } from "@/lib/onboarding";
 
-// page ini perlu diedit
+function readSavedEmail(): string {
+  return getSavedEmail() ?? "";
+}
+
 export default function LoginPage() {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [defaultEmail, setDefaultEmail] = useState("");
+  const [defaultEmail] = useState(readSavedEmail);
 
   useEffect(() => {
-    const saved = getSavedEmail();
-    if (saved) setDefaultEmail(saved);
+    if (getToken()) {
+      window.location.replace("/sessions");
+    }
   }, []);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (loading) return;
+
+    const data = new FormData(e.currentTarget);
+    const email = String(data.get("email") ?? "").trim();
+    const password = String(data.get("password") ?? "");
+    const save = data.get("save_password") === "on";
+
+    if (!email) {
+      setError("Email wajib diisi.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError("Format email belum benar, contoh: nama@kampus.ac.id");
+      return;
+    }
+    if (!password) {
+      setError("Password wajib diisi.");
+      return;
+    }
+
     setLoading(true);
     setError(null);
-    const form = new FormData(e.currentTarget);
-    const email = String(form.get("email") ?? "");
-    const save = form.get("save_password") === "on";
     try {
       const res = await api<{ token: string }>("/auth/login", {
         method: "POST",
         auth: false,
-        body: JSON.stringify({
-          email,
-          password: form.get("password"),
-        }),
+        body: JSON.stringify({ email, password }),
       });
       setToken(res.token);
       if (save) setSavedEmail(email);
       else setSavedEmail(null);
-      router.push("/sessions");
+      navigateToSessionsAfterAuth();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal masuk");
-    } finally {
       setLoading(false);
     }
   }
@@ -52,7 +67,13 @@ export default function LoginPage() {
       subtitle="Welcome back to Bikini Bottom Fest"
       backHref="/"
     >
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <form
+        id="bbf-login-form"
+        onSubmit={onSubmit}
+        className="flex flex-col gap-4"
+        autoComplete="on"
+        noValidate
+      >
         <label className="flex flex-col gap-2 text-sm font-semibold text-white">
           Email
           <input
@@ -62,11 +83,19 @@ export default function LoginPage() {
             defaultValue={defaultEmail}
             className="bbf-auth-input"
             placeholder="nama@kampus.ac.id"
+            autoComplete="username email"
+            inputMode="email"
           />
         </label>
         <label className="flex flex-col gap-2 text-sm font-semibold text-white">
           Password
-          <input name="password" type="password" required className="bbf-auth-input" />
+          <input
+            name="password"
+            type="password"
+            required
+            className="bbf-auth-input"
+            autoComplete="current-password"
+          />
         </label>
         <label className="flex items-center gap-3 text-sm text-white/90">
           <input

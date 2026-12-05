@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { AuthScreen } from "@/components/AuthScreen";
-import { api, setToken } from "@/lib/api";
+import { api, navigateToSessionsAfterAuth, setToken } from "@/lib/api";
 import { setSavedEmail } from "@/lib/onboarding";
 
 export default function RegisterPage() {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -40,10 +38,9 @@ export default function RegisterPage() {
       });
       setToken(res.token);
       if (save) setSavedEmail(email);
-      router.push("/sessions");
+      navigateToSessionsAfterAuth();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal daftar");
-    } finally {
       setLoading(false);
     }
   }

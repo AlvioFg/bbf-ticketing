@@ -42,7 +42,7 @@ class AdminTicketController extends Controller
 
         $orders = FoodOrder::query()
             ->whereIn('status', ['paid', 'preparing', 'ready'])
-            ->with(['items.menuItem', 'ticket.user', 'ticket.programSession', 'ticket.venueSeat'])
+            ->with(['items.menuItem', 'user', 'ticket.user', 'ticket.programSession', 'ticket.venueSeat'])
             ->orderBy('created_at')
             ->get()
             ->map(fn (FoodOrder $order) => [
@@ -50,15 +50,16 @@ class AdminTicketController extends Controller
                 'queue_number' => $order->queue_number,
                 'status' => $order->status,
                 'total_cents' => $order->total_cents,
+                'mode' => $order->ticket_id ? 'ticket' : 'food_only',
                 'customer' => [
                     'name' => $order->user->name,
                     'phone' => $order->user->phone,
                 ],
-                'ticket' => [
+                'ticket' => $order->ticket ? [
                     'code' => $order->ticket->scan_code,
                     'session' => $order->ticket->programSession->title,
                     'seat' => $order->ticket->venueSeat->label,
-                ],
+                ] : null,
                 'items' => $order->items->map(fn ($line) => [
                     'name' => $line->menuItem->name,
                     'quantity' => $line->quantity,

@@ -38,7 +38,7 @@ export default function GroupJoinPage() {
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             maxLength={8}
             required
-            className="bbf-input flex-1 font-mono text-lg tracking-[0.35em]"
+            className="bbf-input flex-1 bbf-mono text-lg tracking-[0.35em]"
             placeholder="KODE"
           />
           <button type="submit" className="bbf-btn-primary shrink-0 px-4">

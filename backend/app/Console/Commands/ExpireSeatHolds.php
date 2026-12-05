@@ -10,12 +10,14 @@ class ExpireSeatHolds extends Command
 {
     protected $signature = 'tickets:expire-holds';
 
-    protected $description = 'Release expired pending ticket seat holds';
+    protected $description = 'Release expired seat holds for tickets that were never checked out';
 
     public function handle(SeatHoldService $holds): int
     {
+        // Hanya tiket "held" (belum checkout) yang boleh kedaluwarsa.
+        // Tiket yang sudah diproses (WA/admin/confirmed) tidak dibatalkan otomatis.
         Ticket::query()
-            ->whereIn('status', ['held', 'pending_whatsapp', 'pending_admin'])
+            ->where('status', 'held')
             ->where('hold_expires_at', '<=', now())
             ->chunkById(100, function ($tickets) use ($holds) {
                 foreach ($tickets as $ticket) {

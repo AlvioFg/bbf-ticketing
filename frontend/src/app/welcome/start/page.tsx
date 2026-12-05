@@ -2,18 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { markWelcomeSeen } from "@/lib/onboarding";
 
 export default function WelcomeStartPage() {
   const router = useRouter();
 
   useEffect(() => {
-    markWelcomeSeen();
-    router.replace("/register");
+    router.replace("/login");
   }, [router]);
 
   return (
-    <div className="bbf-gradient flex min-h-dvh items-center justify-center text-white/70">
+    <div className="bbf-gradient bbf-page flex items-center justify-center text-white/70">
       Memuat…
     </div>
   );

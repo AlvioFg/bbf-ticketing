@@ -1,22 +1,23 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import { BookingSteps } from "@/components/BookingSteps";
 import { MobileShell } from "@/components/MobileShell";
 import { api } from "@/lib/api";
 
+function readTicketId(): string {
+  if (typeof window === "undefined") return "";
+  return sessionStorage.getItem("bbf_ticket_id") ?? "";
+}
+
 function ConfirmBotContent() {
   const router = useRouter();
   const params = useParams<{ sessionId: string }>();
-  const [ticketId, setTicketId] = useState("");
+  const [ticketId] = useState(readTicketId);
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setTicketId(sessionStorage.getItem("bbf_ticket_id") ?? "");
-  }, []);
 
   async function answer(yes: boolean) {
     if (!ticketId) {
@@ -115,7 +116,7 @@ function ConfirmBotContent() {
 
 export default function ConfirmBotPage() {
   return (
-    <Suspense fallback={<div className="bbf-gradient min-h-dvh" />}>
+    <Suspense fallback={<div className="bbf-gradient bbf-page" />}>
       <ConfirmBotContent />
     </Suspense>
   );

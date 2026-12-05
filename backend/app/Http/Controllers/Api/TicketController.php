@@ -31,8 +31,9 @@ class TicketController extends Controller
             ->whereIn('status', $activeStatuses)
             ->first();
 
-        if ($existing && in_array($existing->status, ['held', 'pending_whatsapp', 'pending_admin'], true)
-            && $existing->hold_expires_at?->isPast()) {
+        // Hanya tiket "held" (belum checkout) yang boleh kedaluwarsa.
+        // Tiket yang sudah diproses tidak dibatalkan otomatis.
+        if ($existing && $existing->status === 'held' && $existing->hold_expires_at?->isPast()) {
             $existing->status = 'cancelled';
             $existing->save();
             $this->holds->release($existing->program_session_id, $existing->venue_seat_id);
@@ -40,8 +41,50 @@ class TicketController extends Controller
         }
 
         if ($existing && $existing->venue_seat_id !== (int) $data['venue_seat_id']) {
+            // Sudah diproses/diterbitkan → kursi terkunci.
+            // Status "held" (belum checkout) masih boleh ganti kursi: lepas hold lama.
+            if (in_array($existing->status, ['pending_whatsapp', 'pending_admin', 'confirmed'], true)) {
+                $messages = [
+                    'pending_whatsapp' => 'Pesanan kamu sudah diproses. Kursi tidak bisa diubah lagi.',
+                    'pending_admin' => 'Tiket kamu sedang menunggu persetujuan panitia, kursi tidak bisa diubah.',
+                    'confirmed' => 'Tiket kamu untuk sesi ini sudah dikonfirmasi panitia, kursi tidak bisa diubah.',
+                ];
+
+                return response()->json([
+                    'message' => $messages[$existing->status],
+                    'ticket_id' => $existing->id,
+                ], 422);
+            }
+
+            // Belum checkout: lepas kursi lama lalu lanjut pilih kursi baru.
+            $this->holds->release($existing->program_session_id, $existing->venue_seat_id);
+            $existing->status = 'cancelled';
+            $existing->hold_expires_at = null;
+            $existing->save();
+            $existing = null;
+        }
+
+        // Tiket sudah diproses/diterbitkan untuk kursi yang sama:
+        // jangan turunkan statusnya kembali ke "held" — cukup kembalikan tiket itu.
+        if (
+            $existing
+            && $existing->venue_seat_id === (int) $data['venue_seat_id']
+            && in_array($existing->status, ['pending_whatsapp', 'pending_admin', 'confirmed'], true)
+        ) {
             return response()->json([
-                'message' => 'Kamu sudah punya tiket/hold untuk sesi ini.',
+                'ticket' => $this->ticketPayload($existing->load('venueSeat', 'programSession.event')),
+                'bot' => [
+                    'channel' => 'whatsapp',
+                    'status' => 'already_processed',
+                    'hint' => 'Tiket sesi ini sudah diproses.',
+                ],
+            ]);
+        }
+
+        // Hanya tiket "held" yang boleh dibuat/diperbarui di sini.
+        if ($existing && $existing->status === 'confirmed') {
+            return response()->json([
+                'message' => 'Tiket kamu untuk sesi ini sudah dikonfirmasi panitia.',
                 'ticket_id' => $existing->id,
             ], 422);
         }

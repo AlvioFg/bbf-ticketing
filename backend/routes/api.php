@@ -40,7 +40,11 @@ Route::prefix('v1')->group(function () {
         Route::post('seat-groups/{code}/join', [SeatGroupController::class, 'joinHold']);
 
         Route::put('tickets/{ticket}/food-order', [FoodOrderController::class, 'upsert']);
+        Route::post('food-orders', [FoodOrderController::class, 'standalone']);
+        Route::get('food-orders/mine', [FoodOrderController::class, 'mine']);
+        Route::get('food-orders/{foodOrder}', [FoodOrderController::class, 'show']);
         Route::post('food-orders/{foodOrder}/qris', [PaymentController::class, 'createQris']);
+        Route::post('food-orders/{foodOrder}/cash', [PaymentController::class, 'requestCash']);
         Route::post('payments/{payment}/simulate-paid', [PaymentController::class, 'simulatePaid']);
     });
 });

@@ -1,6 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import signInBackground from "@/assets/signin-background.png";
 
+/**
+ * Ganti `src/assets/signin-background.png` dengan foto sendiri (nama file tetap).
+ * Dipakai halaman Sign in & Sign up — di-bundle oleh Next (tanpa bergantung folder public).
+ */
 export function AuthScreen({
   title,
   subtitle,
@@ -13,8 +19,19 @@ export function AuthScreen({
   children: ReactNode;
 }) {
   return (
-    <div className="bbf-gradient min-h-dvh text-white">
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-8 pt-6">
+    <div className="bbf-gradient bbf-page text-white">
+      <div className="bbf-auth-bg" aria-hidden>
+        <Image
+          src={signInBackground}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        <div className="bbf-auth-bg-overlay" />
+      </div>
+      <div className="relative z-10 mx-auto flex h-full min-h-0 w-full flex-col px-5 pb-8 pt-6">
         <header className="mb-8 flex items-center">
           <Link
             href={backHref}

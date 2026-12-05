@@ -16,16 +16,46 @@ class WorkshopCatalogRefreshSeeder extends Seeder
         MenuCategory::query()->where('slug', 'semua')->first()?->delete();
 
         $sessions = [
-            [1, 'Workshop: Kreatif di Dunia Digital', 'Nama Pemateri A', '09:00'],
-            [2, 'Talkshow: Membangun Ide Jadi Nyata', 'Nama Pemateri B', '13:00'],
+            [
+                1,
+                'Talkshow: The Art of Becoming',
+                'Ahmad Irfan Maulana',
+                '09:00',
+                'Senior Software Engineer',
+                'Gold Medalist Web Technologies, World Skills Asia Abu Dhabi 2023',
+                6,
+                [
+                    ['period' => '2024 — sekarang', 'role' => 'Senior Software Engineer', 'company' => 'Tujuhub'],
+                    ['period' => '2022 — 2023', 'role' => 'Software Engineer', 'company' => 'Web · CIMB'],
+                    ['period' => '2021 — 2022', 'role' => 'Software Engineer', 'company' => 'Web · Detikcom'],
+                    ['period' => '2020 — 2021', 'role' => 'Software Engineer', 'company' => 'Backend · Sigi Systems'],
+                ],
+            ],
+            [
+                2,
+                'Talkshow: Membangun Ide Jadi Nyata',
+                'Nama Pemateri B',
+                '13:00',
+                'Product Designer',
+                'Finalist UI/UX Design Competition 2024',
+                4,
+                [
+                    ['period' => '2023 — sekarang', 'role' => 'Product Designer', 'company' => 'Studio Bikin Ide'],
+                    ['period' => '2021 — 2023', 'role' => 'UI/UX Designer', 'company' => 'Digital · Nusantara Creative'],
+                ],
+            ],
         ];
-        foreach ($sessions as [$number, $title, $speaker, $time]) {
+        foreach ($sessions as [$number, $title, $speaker, $time, $profession, $achievement, $years, $career]) {
             ProgramSession::query()->updateOrCreate(
                 ['event_id' => $event->id, 'session_number' => $number],
                 [
                     'title' => $title,
                     'speaker_name' => $speaker,
                     'speaker_bio' => 'Pemateri workshop dan talkshow Bikini Bottom Fest.',
+                    'speaker_profession' => $profession,
+                    'speaker_achievement' => $achievement,
+                    'speaker_experience_years' => $years,
+                    'speaker_career' => $career,
                     'poster_url' => null,
                     'starts_at' => $time,
                     'capacity' => 80,

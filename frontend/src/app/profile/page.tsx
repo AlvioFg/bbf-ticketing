@@ -56,11 +56,19 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="bbf-gradient min-h-dvh pb-28 text-white">
-      <div className="relative z-10 mx-auto w-full max-w-md px-4 pt-8">
-        <header className="text-center">
-          <h1 className="bbf-title-screen">PROFILE</h1>
-          <p className="bbf-subtitle-screen mt-1">BIKINI BOTTOM FEST</p>
+    <div className="bbf-gradient bbf-page bbf-page--stack bbf-with-dock text-white">
+      <div className="bbf-page-inner relative z-10 mx-auto flex w-full max-w-md min-h-0 flex-1 flex-col px-4 pb-4">
+        <header className="bbf-page-header mb-4">
+          <div className="grid grid-cols-[2.75rem_1fr_2.75rem] items-start gap-2">
+            <Link href="/sessions" className="bbf-back-btn" aria-label="Kembali">
+              ‹
+            </Link>
+            <div className="pt-0.5 text-center">
+              <p className="bbf-subtitle-screen">BIKINI BOTTOM FEST</p>
+              <h1 className="bbf-title-screen mt-1">PROFILE</h1>
+            </div>
+            <span />
+          </div>
         </header>
 
         {user ? (
@@ -120,7 +128,9 @@ export default function ProfilePage() {
           Log Out
         </button>
       </div>
-      <BottomNav />
+      <div className="bbf-page-footer">
+        <BottomNav />
+      </div>
       {pickerOpen && user ? (
         <AvatarPicker
           current={user.avatar_key}

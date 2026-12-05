@@ -10,7 +10,13 @@ class ProgramSession extends Model
 {
     protected $fillable = [
         'event_id', 'title', 'speaker_name', 'speaker_bio', 'poster_url',
+        'speaker_profession', 'speaker_achievement', 'speaker_experience_years', 'speaker_career',
         'session_number', 'starts_at', 'ends_at', 'capacity',
+    ];
+
+    protected $casts = [
+        'speaker_career' => 'array',
+        'speaker_experience_years' => 'integer',
     ];
 
     public function event(): BelongsTo

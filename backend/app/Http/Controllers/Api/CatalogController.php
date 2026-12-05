@@ -55,6 +55,10 @@ class CatalogController extends Controller
                 'title' => $programSession->title,
                 'speaker_name' => $programSession->speaker_name,
                 'speaker_bio' => $programSession->speaker_bio,
+                'speaker_profession' => $programSession->speaker_profession,
+                'speaker_achievement' => $programSession->speaker_achievement,
+                'speaker_experience_years' => $programSession->speaker_experience_years,
+                'speaker_career' => $programSession->speaker_career ?? [],
                 'poster_url' => $programSession->poster_url,
                 'session_number' => $programSession->session_number,
                 'starts_at' => $programSession->starts_at,
@@ -71,6 +75,17 @@ class CatalogController extends Controller
         $event = $programSession->event;
         $seats = VenueSeat::query()->where('event_id', $event->id)->orderBy('row_letter')->orderBy('seat_number')->get();
 
+        $userId = $request->user()?->id;
+
+        // Status tiket milik user ini untuk sesi ini (dipakai UI untuk mengunci kursi).
+        $myTicket = $userId
+            ? Ticket::query()
+                ->where('user_id', $userId)
+                ->where('program_session_id', $programSession->id)
+                ->whereIn('status', ['held', 'pending_whatsapp', 'pending_admin', 'confirmed'])
+                ->first()
+            : null;
+
         $soldIds = Ticket::query()
             ->where('program_session_id', $programSession->id)
             ->whereIn('status', ['confirmed'])
@@ -79,12 +94,17 @@ class CatalogController extends Controller
 
         $heldIds = Ticket::query()
             ->where('program_session_id', $programSession->id)
-            ->whereIn('status', ['held', 'pending_whatsapp', 'pending_admin'])
-            ->where('hold_expires_at', '>', now())
+            ->where(function ($query) {
+                // Tiket yang sudah diproses selalu dianggap terisi, walau hold-nya
+                // sudah melewati TTL (statusnya tidak dibatalkan otomatis).
+                $query->whereIn('status', ['pending_whatsapp', 'pending_admin'])
+                    ->orWhere(function ($held) {
+                        $held->where('status', 'held')
+                            ->where('hold_expires_at', '>', now());
+                    });
+            })
             ->pluck('venue_seat_id')
             ->all();
-
-        $userId = $request->user()?->id;
 
         $payload = $seats->map(function (VenueSeat $seat) use ($programSession, $soldIds, $heldIds, $userId) {
             $status = 'available';
@@ -108,7 +128,14 @@ class CatalogController extends Controller
             ];
         });
 
-        return response()->json(['seats' => $payload]);
+        return response()->json([
+            'seats' => $payload,
+            'my_ticket' => $myTicket ? [
+                'id' => $myTicket->id,
+                'status' => $myTicket->status,
+                'venue_seat_id' => $myTicket->venue_seat_id,
+            ] : null,
+        ]);
     }
 
     public function menu(): JsonResponse

@@ -28,7 +28,7 @@ export function PosterPlaceholder({
         className="relative flex h-full w-full flex-col justify-end p-4"
         style={{ background: bg }}
       >
-        <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.06)_0px,rgb(255_255_255/0.06)_2px,transparent_2px,transparent_10px)]" />
+        <div className="bbf-poster-pattern absolute inset-0" aria-hidden />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
         <div className="relative">
           <span className="bbf-pill inline-block bg-white/20 px-2.5 py-1 text-[10px] font-bold tracking-wider">

@@ -24,7 +24,7 @@ class WorkshopSeeder extends Seeder
         );
 
         foreach ([
-            ['Workshop: Kreatif di Dunia Digital', 'Nama Pemateri A', 1, '09:00', '#ff6b8a'],
+            ['Talkshow: The Art of Becoming', 'Ahmad Irfan Maulana', 1, '09:00', '#ff6b8a'],
             ['Talkshow: Membangun Ide Jadi Nyata', 'Nama Pemateri B', 2, '13:00', '#06d6a0'],
         ] as [$title, $speaker, $num, $time, $color]) {
             ProgramSession::query()->updateOrCreate(
@@ -40,14 +40,23 @@ class WorkshopSeeder extends Seeder
             );
         }
 
-        foreach (['A', 'B', 'C', 'D'] as $row) {
-            for ($n = 1; $n <= 10; $n++) {
+        // Denah: 7 baris (A–G) × 8 kursi/baris (1–8) = 56 venue_seats
+        $seatLabels = [];
+        foreach (range('A', 'G') as $row) {
+            for ($n = 1; $n <= 8; $n++) {
+                $label = $row.$n;
+                $seatLabels[] = $label;
                 VenueSeat::query()->firstOrCreate(
-                    ['event_id' => $event->id, 'label' => $row.$n],
+                    ['event_id' => $event->id, 'label' => $label],
                     ['row_letter' => $row, 'seat_number' => $n]
                 );
             }
         }
+
+        VenueSeat::query()
+            ->where('event_id', $event->id)
+            ->whereNotIn('label', $seatLabels)
+            ->delete();
 
         MenuCategory::query()->where('slug', 'semua')->first()?->delete();
 
